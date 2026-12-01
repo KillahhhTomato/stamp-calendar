@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#e9ecf3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stamp Cal">
-<title>スタンプカレンダー</title>
+<meta name="apple-mobile-web-app-title" content="StamPON">
+<title>StamPON</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -351,7 +351,7 @@ var BYD=["SU","MO","TU","WE","TH","FR","SA"];
 function icsText(){var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//StampCalendar//JP//EN","CALSCALE:GREGORIAN"],now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+"00Z";
   S.cats.forEach(function(c){var r=c.rem;if(!r||!r.on||!r.days.length)return;var tm=(r.time||"21:00").split(":"),d=new Date();for(var i=0;i<7&&r.days.indexOf(d.getDay())<0;i++)d.setDate(d.getDate()+1);
     var ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(+tm[0])+pad(+tm[1])+"00";
-    L.push("BEGIN:VEVENT","UID:"+c.id+"-"+r.days.join("")+"@stampcal","DTSTAMP:"+st,"DTSTART:"+ds,"DURATION:PT10M","RRULE:FREQ=WEEKLY;BYDAY="+r.days.map(function(x){return BYD[x]}).join(","),"SUMMARY:"+String(c.name).replace(/[,;\\]/g," ")+"","DESCRIPTION:"+T("スタンプカレンダー"),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+String(c.name).replace(/[,;\\]/g," "),"TRIGGER:PT0M","END:VALARM","END:VEVENT")});
+    L.push("BEGIN:VEVENT","UID:"+c.id+"-"+r.days.join("")+"@stampcal","DTSTAMP:"+st,"DTSTART:"+ds,"DURATION:PT10M","RRULE:FREQ=WEEKLY;BYDAY="+r.days.map(function(x){return BYD[x]}).join(","),"SUMMARY:"+String(c.name).replace(/[,;\\]/g," ")+"","DESCRIPTION:"+"StamPON","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+String(c.name).replace(/[,;\\]/g," "),"TRIGGER:PT0M","END:VALARM","END:VEVENT")});
   L.push("END:VCALENDAR");return L.join("\r\n")}
 document.addEventListener("click",function(e){if(!e.target.closest("#icsGo"))return;
   var txt=icsText(),file;try{file=new File([txt],"stamp-reminders.ics",{type:"text/calendar"})}catch(x){}
@@ -369,7 +369,7 @@ function checkBanner(){if(!S.firstSeen){S.firstSeen=Date.now();save()}var ref=S.
 function closeSet(){$("scrim2").classList.remove("open");render()}
 $("done2").onclick=closeSet;
 function exportText(){return JSON.stringify({app:"stamp-calendar",v:1,at:new Date().toISOString(),data:S})}
-$("exp").onclick=function(){S.lastExport=Date.now();save();$("bk").style.display="none";var t=$("io");t.style.display="block";t.value=exportText();$("ioDo").style.display="none";t.focus();t.select();try{document.execCommand("copy")}catch(e){}try{var bl=new Blob([t.value],{type:"application/json"}),an=document.createElement("a");an.href=URL.createObjectURL(bl);an.download="stamp-calendar-backup.json";document.body.appendChild(an);an.click();an.remove()}catch(e){}};
+$("exp").onclick=function(){S.lastExport=Date.now();save();$("bk").style.display="none";var t=$("io");t.style.display="block";t.value=exportText();$("ioDo").style.display="none";t.focus();t.select();try{document.execCommand("copy")}catch(e){}try{var bl=new Blob([t.value],{type:"application/json"}),an=document.createElement("a");an.href=URL.createObjectURL(bl);an.download="stampon-backup.json";document.body.appendChild(an);an.click();an.remove()}catch(e){}};
 $("imp").onclick=function(){var t=$("io");t.style.display="block";t.value="";t.placeholder=T("書き出したテキストをここに貼り付け");$("ioDo").style.display="block"};
 $("ioDo").onclick=function(){try{var o=JSON.parse($("io").value),d=o.data||o;if(!d.cats||!d.days)throw 0;snapNow("インポート前");S=d;norm();save();$("io").value="";closeSet()}catch(e){$("io").value="";$("io").placeholder=T("読み込めませんでした。書き出したテキスト全体を貼り付けてください")}};
 $("lang").onchange=function(){S.lang=this.value;renameDefaults();save();applyLang();render();openSet()};
