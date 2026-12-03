@@ -42,7 +42,7 @@ h1 small{font-size:15px;font-weight:400;color:var(--sub);margin-right:4px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;width:100%;min-width:0}
 .cell,.slots{min-width:0}
 .dow{font-weight:900;font-size:clamp(12px,.5vw + 9px,16px);text-align:center;color:var(--ink);padding:4px 0}
-.dow:first-child{color:#dc4a55}
+.dow.sun{color:#dc4a55}
 .cell{border:.5px solid var(--line);padding:3px 2px;position:relative}
 .cell.empty{border-color:transparent}
 .cell.today{background:var(--today)}
@@ -157,6 +157,54 @@ html[lang="en"] h1{font-size:26px}
 #srows .sl select{width:100%;font-size:14px;padding:8px}
 #srows .rem{padding-left:36px}
 #srows .hh{flex-basis:100%;padding-left:40px;font-size:11px;color:var(--sub);line-height:1.4}
+
+/* week view */
+#title{cursor:pointer}
+.vw{display:inline-block;font-size:.5em;color:var(--sub);margin-left:3px;vertical-align:middle;transform:translateY(-2px)}
+h1.wkm{font-size:23px;white-space:nowrap}
+.grid{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cell.lp{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.wk{display:none;background:var(--paper);border-radius:12px;padding:2px 2px 4px;box-shadow:0 1px 0 var(--line)}
+.wk table{width:100%;border-collapse:collapse;table-layout:fixed}
+.wk th{font-weight:700;font-size:12px;color:var(--sub);padding:6px 0 6px;text-align:center}
+.wk th button{border:0;background:none;color:inherit;font:inherit;padding:0;width:100%}
+.wk th b{display:block;font-size:21px;color:var(--ink);line-height:1.15}
+.wk th.sun{color:#dc4a55}
+.wk th.td{background:var(--today);border-radius:10px 10px 0 0}
+.wk td{text-align:center;padding:6px 2px;border-top:.5px solid var(--line);vertical-align:middle}
+.wk td.td{background:var(--today)}
+.wk tr:last-child td.td{border-radius:0 0 10px 10px}
+.wk td .slot{width:var(--wsz,44px);height:var(--wsz,44px);max-width:none;aspect-ratio:auto;margin:0 auto;display:block;--sz:var(--wsz,44px)}
+.wk td{height:calc(var(--wsz,44px) + 12px)}
+.wk td.nm{text-align:left;padding-left:5px;font-size:12px;line-height:1.2;width:64px;overflow:hidden;word-break:break-word}
+.wk td.nm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:baseline}
+.wk td.nm small{display:block;font-size:12px;color:var(--sub);margin-top:3px;font-weight:700}
+.wkn{background:var(--paper);border-radius:12px;padding:10px 12px;margin-top:8px;box-shadow:0 1px 0 var(--line)}
+.wkn h3{margin:0 0 6px;font-size:14px}
+.wkn button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:5px 0;border-top:.5px solid var(--line)}
+.wkn button:first-of-type{border-top:0}
+.wkn button span.d{color:var(--sub);width:58px;flex:none;font-size:13px;white-space:nowrap}
+.wkn .slot{width:26px;max-width:26px;--sz:26px;flex:none;pointer-events:none;animation:none}
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.slot img,.slot svg{pointer-events:none}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+/* sync status as icon */
+.sync{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;cursor:pointer}
+.sync svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sync .st{display:none}
+.sync.ex .st,.sync.warn .st{display:inline}
+.sync.warn{color:#e3a03c}
+.row .slot{--sw:.847;--da:2.12 2.12}
+.coll{--sw:.96;--da:2.4 2.4}
+.dt .slot,.wkn .slot{--sw:1.108;--da:2.77 2.77}
+.dl .slot{--sw:1.029;--da:2.57 2.57}
+details.tr{margin:16px 0 4px}
+details.tr summary{font-size:15px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink)}
+.trc{width:12px;height:12px;border-radius:50%;flex:none}
+.prow{flex-wrap:wrap;column-gap:18px;row-gap:8px}
+.prow .pg{display:flex;align-items:center;gap:8px}
+.prow .pg label{width:auto;flex:none}
 </style>
 </head>
 <body>
@@ -167,11 +215,11 @@ html[lang="en"] h1{font-size:26px}
   </header>
   <div class="chips" id="chips"></div>
   <div id="bk" style="display:none"></div>
-  <div class="board"><div class="grid" id="grid"></div></div>
+  <div class="board"><div class="grid" id="grid"></div></div><div class="wk" id="wk"></div>
   
 </main>
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 id="sheetTitle"></h2><div id="rows"></div><button class="btn alt" id="undo2">↩ 元に戻す</button><button class="btn" id="done">閉じる</button></div></div>
-<div class="scrim" id="scrim2"><div class="sheet" role="dialog" aria-modal="true"><h2>カテゴリ設定(最大8つ)</h2><p class="hint" style="text-align:left;margin:0 0 12px">マスの丸をタップでスタンプを押す(濃さや種類はタップで切り替え)。日付の数字をタップでメモ。上のラベルで表示のオン/オフ。</p><div class="row"><label style="width:auto">言語 / Language</label><select id="lang" aria-label="Language"><option value="auto">Auto</option><option value="ja">日本語</option><option value="en">English</option></select></div><div class="row"><label style="width:auto">表示テーマ</label><select id="theme" aria-label="表示テーマ"><option value="auto">自動(端末に合わせる)</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><div id="srows"></div><button class="btn alt" id="add"></button><div id="trashBox"></div><div id="bkBox"></div><div style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><button class="btn alt" id="exp" style="flex:1">データを書き出す</button><button class="btn alt" id="imp" style="flex:1">データを読み込む</button></div><textarea id="io" aria-label="バックアップデータ" style="display:none;width:100%;height:120px;font-size:12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px"></textarea><button class="btn alt" id="ioDo" style="display:none;margin-bottom:12px">この内容で読み込む</button></div><button class="btn" id="done2">閉じる</button><button class="btn alt" id="rst" style="color:#d6336c;margin-top:56px">全データをリセット</button></div></div>
+<div class="scrim" id="scrim2"><div class="sheet" role="dialog" aria-modal="true"><h2>カテゴリ設定(最大8つ)</h2><p class="hint" style="text-align:left;margin:0 0 12px">マスの丸をタップでスタンプを押す(濃さや種類はタップで切り替え)。日付の数字をタップでメモ。上のラベルで表示のオン/オフ。</p><div class="row prow"><span class="pg"><label>言語 / Language</label><select id="lang" aria-label="Language"><option value="auto">Auto</option><option value="ja">日本語</option><option value="en">English</option></select></span><span class="pg"><label>週の始まり</label><select id="wks" aria-label="週の始まり"><option value="0">日曜日</option><option value="1">月曜日</option></select></span></div><div class="row"><label style="width:auto">表示テーマ</label><select id="theme" aria-label="表示テーマ"><option value="auto">自動(端末に合わせる)</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><div id="srows"></div><button class="btn alt" id="add"></button><div id="trashBox"></div><div id="bkBox"></div><div style="margin-top:12px"><div class="row" style="flex-wrap:nowrap"><button class="btn alt" id="exp" style="flex:1">データを書き出す</button><button class="btn alt" id="imp" style="flex:1">データを読み込む</button></div><textarea id="io" aria-label="バックアップデータ" style="display:none;width:100%;height:120px;font-size:12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px"></textarea><button class="btn alt" id="ioDo" style="display:none;margin-bottom:12px">この内容で読み込む</button></div><button class="btn" id="done2">閉じる</button><button class="btn alt" id="rst" style="color:#d6336c;margin-top:56px">全データをリセット</button></div></div>
 <div class="scrim" id="cf"><div class="sheet" role="alertdialog" aria-modal="true"><h2 id="cfT"></h2><p class="hint" id="cfP" style="text-align:left;margin:0 0 14px"></p><button class="btn" id="cfOk">削除</button><button class="btn alt" id="cfNo">キャンセル</button></div></div>
 <div class="rc" id="rc" role="dialog" aria-modal="true"><div class="rcin"><div class="rctop"><div class="rctab" id="rcTabs"><button data-t="c">ふりかえり</button><button data-t="d">くわしい記録</button></div><button class="rcx" id="rcX" aria-label="閉じる">×</button></div><div id="rcBody"></div></div></div>
 <script>
@@ -205,7 +253,7 @@ var DEF=[
  {id:"ex",name:"エクササイズ",color:"#ee8a3c",kind:"sport",show:true},
  {id:"green",name:"セルフケア",color:"#4fb07c",kind:"dot",show:true},
  {id:"mood",name:"睡眠",color:"#4a8fe0",kind:"pillow",show:true}];
-var EN={"全部":"All","解除":"None","メモ":"Note","色":"Color","名前":"Name","種類":"Type","形":"Shape","削除":"Delete","スタンプ":"Stamp","濃さ4段階":"4 shades","天気":"Weather","天気・気分":"Weather / mood","4段階(顔)":"4 levels (faces)","4段階(枕)":"4 levels (pillows)","運動":"Exercise","お酒":"Alcohol","薬":"Meds","薬への移行前":"Before Meds update","薬の並び替え前":"Before Meds reorder","よくできました":"Well done","先月までの記録は、前のスタンプのまま表示されます。":"Past months keep showing the stamps they were recorded with.","種類の変更前":"Before type change","セルフケア":"Self-Care","丸":"Circle","涙型":"Drop","角丸四角":"Rounded square","角丸三角":"Rounded triangle","ハート":"Heart","星":"Star","＋ カテゴリを追加":"+ Add category","新しいカテゴリ":"New category","端末に保存":"Saved on device","この端末のみ保存":"Saved on this device only","☁ 保存済み":"☁ Saved","⚠ 同期できません":"⚠ Sync failed","書き出したテキストをここに貼り付け":"Paste the exported text here","読み込めませんでした。書き出したテキスト全体を貼り付けてください":"Could not import. Paste the entire exported text.","前の月":"Previous month","次の月":"Next month","元に戻す":"Undo","カテゴリ設定":"Category settings","↩ 元に戻す":"↩ Undo","閉じる":"Close","カテゴリ設定(最大8つ)":"Category settings (up to 8)","マスの丸をタップでスタンプを押す(濃さや種類はタップで切り替え)。日付の数字をタップでメモ。上のラベルで表示のオン/オフ。":"Tap a circle to place a stamp (tap again to change level or type). Tap a date number to add a note. Use the labels above to show or hide categories.","データを書き出す":"Export data","データを読み込む":"Import data","この内容で読み込む":"Import this text","表示テーマ":"Theme","自動(端末に合わせる)":"Auto (match device)","ライト":"Light","ダーク":"Dark","バックアップデータ":"Backup data","並べ替え":"Reorder","キャンセル":"Cancel","カテゴリを削除しますか?":"Delete this category?","記録は消えません。設定の「削除したカテゴリ」から復元できます。":"Your records are kept. You can restore it from “Deleted categories” in settings.","削除したカテゴリ":"Deleted categories","復元":"Restore","自動バックアップ":"Automatic backups","毎日、アプリを開いたときにこの端末へ自動で保存されます(最新14件)。":"Saved to this device automatically once a day when you open the app (latest 14).","この時点に戻しますか?":"Restore this backup?","現在の内容は、戻す前に自動で保存されます。":"Your current data is saved automatically before restoring.","インポート前":"before import","復元前":"before restore","最後のデータ書き出しから7日以上たちました。":"It has been over a week since your last export.","書き出す":"Export","全データをリセット":"Reset all data","すべてを初期状態に戻しますか?":"Reset everything to defaults?","すべての記録と設定を消して、初めて使う人と同じ状態に戻します。直前の状態は、自動バックアップから復元できます。":"This erases all records and settings and returns the app to a first-run state. The current state is saved in Automatic backups so you can restore it.","リセット":"Reset","リセット前":"before reset","ふりかえり":"Celebration","くわしい記録":"Details","まだスタンプはありません":"No stamps yet","スタンプを押すと、ここに集まっていきます。":"Stamps you place will gather here.","この月に集めたスタンプ":"stamps collected this month","ひとつひとつが、この月のあなた。":"Every stamp tells a story.","評価はつけずに、記録をそのまま並べています。":"Your records, just as they are. No scores.","記録した日":"Recorded","リマインダー":"Reminder","今日のスタンプがまだです。":"No stamp yet today.","リマインダーをカレンダーに追加":"Add reminders to Calendar","書き出したファイルを開くと、iPhoneの「カレンダー」に毎週のリマインダーとして登録され、アプリを閉じていても通知されます。時間や曜日を変えたら、もう一度追加してください(古い予定はカレンダー側で削除)。":"Open the exported file to add weekly reminders to your iPhone Calendar. You will be notified even when the app is closed. If you change the time or days, add them again (delete the old events in Calendar).","ふりかえりに並べる":"Show in Recap","設定で「ふりかえりに並べる」をオンにしたカテゴリが、ここに集まります。":"Categories with “Show in Recap” turned on in settings gather here."};
+var EN={"全部":"All","解除":"None","メモ":"Note","色":"Color","名前":"Name","種類":"Type","形":"Shape","削除":"Delete","スタンプ":"Stamp","濃さ4段階":"4 shades","天気":"Weather","天気・気分":"Weather / mood","4段階(顔)":"4 levels (faces)","4段階(枕)":"4 levels (pillows)","運動":"Exercise","お酒":"Alcohol","薬":"Meds","薬への移行前":"Before Meds update","薬の並び替え前":"Before Meds reorder","よくできました":"Well done","週の始まり":"Week starts","日曜日":"Sunday","月曜日":"Monday","カテゴリが8個あるため、復元するには先に1つ削除してください。":"You have 8 categories. Delete one first to restore.","完全に削除しますか?":"Delete permanently?","このカテゴリと、その記録がすべて消えます。消す前の状態は自動バックアップに保存されます。":"This category and all its records will be erased. The current state is saved in Automatic backups first.","完全に削除":"Delete permanently","完全削除前":"before permanent delete","今週のメモ":"Notes this week","先月までの記録は、前のスタンプのまま表示されます。":"Past months keep showing the stamps they were recorded with.","種類の変更前":"Before type change","セルフケア":"Self-Care","丸":"Circle","涙型":"Drop","角丸四角":"Rounded square","角丸三角":"Rounded triangle","ハート":"Heart","星":"Star","＋ カテゴリを追加":"+ Add category","新しいカテゴリ":"New category","端末に保存":"Saved on device","この端末のみ保存":"Saved on this device only","☁ 保存済み":"☁ Saved","⚠ 同期できません":"⚠ Sync failed","書き出したテキストをここに貼り付け":"Paste the exported text here","読み込めませんでした。書き出したテキスト全体を貼り付けてください":"Could not import. Paste the entire exported text.","前の月":"Previous month","次の月":"Next month","元に戻す":"Undo","カテゴリ設定":"Category settings","↩ 元に戻す":"↩ Undo","閉じる":"Close","カテゴリ設定(最大8つ)":"Category settings (up to 8)","マスの丸をタップでスタンプを押す(濃さや種類はタップで切り替え)。日付の数字をタップでメモ。上のラベルで表示のオン/オフ。":"Tap a circle to place a stamp (tap again to change level or type). Tap a date number to add a note. Use the labels above to show or hide categories.","データを書き出す":"Export data","データを読み込む":"Import data","この内容で読み込む":"Import this text","表示テーマ":"Theme","自動(端末に合わせる)":"Auto (match device)","ライト":"Light","ダーク":"Dark","バックアップデータ":"Backup data","並べ替え":"Reorder","キャンセル":"Cancel","カテゴリを削除しますか?":"Delete this category?","記録は消えません。設定の「削除したカテゴリ」から復元できます。":"Your records are kept. You can restore it from “Deleted categories” in settings.","削除したカテゴリ":"Deleted categories","復元":"Restore","自動バックアップ":"Automatic backups","毎日、アプリを開いたときにこの端末へ自動で保存されます(最新14件)。":"Saved to this device automatically once a day when you open the app (latest 14).","この時点に戻しますか?":"Restore this backup?","現在の内容は、戻す前に自動で保存されます。":"Your current data is saved automatically before restoring.","インポート前":"before import","復元前":"before restore","最後のデータ書き出しから7日以上たちました。":"It has been over a week since your last export.","書き出す":"Export","全データをリセット":"Reset all data","すべてを初期状態に戻しますか?":"Reset everything to defaults?","すべての記録と設定を消して、初めて使う人と同じ状態に戻します。直前の状態は、自動バックアップから復元できます。":"This erases all records and settings and returns the app to a first-run state. The current state is saved in Automatic backups so you can restore it.","リセット":"Reset","リセット前":"before reset","ふりかえり":"Celebration","くわしい記録":"Details","まだスタンプはありません":"No stamps yet","スタンプを押すと、ここに集まっていきます。":"Stamps you place will gather here.","この月に集めたスタンプ":"stamps collected this month","ひとつひとつが、この月のあなた。":"Every stamp tells a story.","評価はつけずに、記録をそのまま並べています。":"Your records, just as they are. No scores.","記録した日":"Recorded","リマインダー":"Reminder","今日のスタンプがまだです。":"No stamp yet today.","リマインダーをカレンダーに追加":"Add reminders to Calendar","書き出したファイルを開くと、iPhoneの「カレンダー」に毎週のリマインダーとして登録され、アプリを閉じていても通知されます。時間や曜日を変えたら、もう一度追加してください(古い予定はカレンダー側で削除)。":"Open the exported file to add weekly reminders to your iPhone Calendar. You will be notified even when the app is closed. If you change the time or days, add them again (delete the old events in Calendar).","ふりかえりに並べる":"Show in Recap","設定で「ふりかえりに並べる」をオンにしたカテゴリが、ここに集まります。":"Categories with “Show in Recap” turned on in settings gather here."};
 var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var NM={"薬":"Meds","GUTヘルス":"Gut health","エクササイズ":"Exercise","セルフケア":"Self-Care","睡眠":"Sleep"};
 function L(){var l=(typeof S!=="undefined"&&S.lang)||"auto";if(l=="en")return "en";if(l=="ja")return "ja";return /^ja/i.test(navigator.language||"")?"ja":"en"}
@@ -226,12 +274,12 @@ try{
   else{var o=JSON.parse(localStorage.getItem("sticker-calendar-v1")||"null");
     if(o){for(var k in o){S.days[k]={};for(var h in o[k])S.days[k][h]={v:1,m:o[k][h].m||""}}}}
 }catch(e){}
-var TRI1='<svg viewBox="0 0 24 24"><path d="M12 4L21 20H3Z" style="fill:var(--c);stroke:var(--c);stroke-width:4;stroke-linejoin:round"/></svg>', TRI0='<svg viewBox="0 0 24 24"><path d="M12 4L21 20H3Z" pathLength="100" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:.85;stroke-dasharray:4.58 3.75;stroke-dashoffset:2.29;stroke-linejoin:round"/></svg>';
+var TRI1='<svg viewBox="0 0 24 24"><path d="M12 4L21 20H3Z" style="fill:var(--c);stroke:var(--c);stroke-width:4;stroke-linejoin:round"/></svg>', TRI0='<svg viewBox="0 0 24 24"><path d="M12 4L21 20H3Z" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/></svg>';
 var HP="M12 20.5C12 20.5 3.5 15.4 3.5 9.3C3.5 6.6 5.6 4.6 8.1 4.6C9.7 4.6 11.2 5.5 12 6.9C12.8 5.5 14.3 4.6 15.9 4.6C18.4 4.6 20.5 6.6 20.5 9.3C20.5 15.4 12 20.5 12 20.5Z";
-var HT1='<svg viewBox="0 0 24 24"><path d="'+HP+'" style="fill:var(--c);stroke:var(--c);stroke-width:1.5;stroke-linejoin:round"/></svg>', HT0='<svg viewBox="0 0 24 24"><path d="'+HP+'" pathLength="100" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:.85;stroke-dasharray:4.58 3.75;stroke-dashoffset:2.29;stroke-linejoin:round"/></svg>';
+var HT1='<svg viewBox="0 0 24 24"><path d="'+HP+'" style="fill:var(--c);stroke:var(--c);stroke-width:1.5;stroke-linejoin:round"/></svg>', HT0='<svg viewBox="0 0 24 24"><path d="'+HP+'" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/></svg>';
 var TRI1L='<svg viewBox="0 0 24 24"><path d="M12 4L21 20H3Z" style="fill:color-mix(in srgb,var(--b) 60%,transparent);stroke:color-mix(in srgb,var(--b) 60%,transparent);stroke-width:4.4;stroke-linejoin:round"/><path d="M12 4L21 20H3Z" transform="translate(0 -0.73)" style="fill:var(--c)"/></svg>', HT1L='<svg viewBox="0 0 24 24"><g transform="translate(12 12.5) scale(0.833) translate(-12 -12.5)"><path d="M12 20.5C12 20.5 3.5 15.4 3.5 9.3C3.5 6.6 5.6 4.6 8.1 4.6C9.7 4.6 11.2 5.5 12 6.9C12.8 5.5 14.3 4.6 15.9 4.6C18.4 4.6 20.5 6.6 20.5 9.3C20.5 15.4 12 20.5 12 20.5Z" style="fill:color-mix(in srgb,var(--b) 60%,transparent);stroke:color-mix(in srgb,var(--b) 60%,transparent);stroke-width:5.2;stroke-linejoin:round"/><path d="M12 20.5C12 20.5 3.5 15.4 3.5 9.3C3.5 6.6 5.6 4.6 8.1 4.6C9.7 4.6 11.2 5.5 12 6.9C12.8 5.5 14.3 4.6 15.9 4.6C18.4 4.6 20.5 6.6 20.5 9.3C20.5 15.4 12 20.5 12 20.5Z" transform="translate(0 -0.87)" style="fill:var(--c)"/></g></svg>';
 var SP="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78Q11.70 17.78 11.40 17.96L7.07 20.53Q6.12 21.09 6.36 20.02L7.47 15.10Q7.63 14.42 7.10 13.96L3.32 10.64Q2.49 9.91 3.58 9.81L8.60 9.34Q9.30 9.28 9.57 8.64L11.56 4.01Q11.78 3.51 12.00 3.51Z";
-var ST1='<svg viewBox="0 0 24 24"><path d="'+SP+'" style="fill:var(--c);stroke:var(--c);stroke-width:1.5;stroke-linejoin:round"/></svg>', ST0='<svg viewBox="0 0 24 24"><path d="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78" pathLength="50" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:.85;stroke-dasharray:3.93 3.21;stroke-dashoffset:1.96;stroke-linejoin:round"/><path d="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78" pathLength="50" transform="translate(24 0) scale(-1 1)" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:.85;stroke-dasharray:3.93 3.21;stroke-dashoffset:1.96;stroke-linejoin:round"/></svg>', ST1L='<svg viewBox="0 0 24 24"><path d="'+SP+'" style="fill:color-mix(in srgb,var(--b) 60%,transparent);stroke:color-mix(in srgb,var(--b) 60%,transparent);stroke-width:4.4;stroke-linejoin:round"/><path d="'+SP+'" transform="translate(0 -0.73)" style="fill:var(--c)"/></svg>';
+var ST1='<svg viewBox="0 0 24 24"><path d="'+SP+'" style="fill:var(--c);stroke:var(--c);stroke-width:1.5;stroke-linejoin:round"/></svg>', ST0='<svg viewBox="0 0 24 24"><path d="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/><path d="M12.00 3.51Q12.22 3.51 12.44 4.01L14.43 8.64Q14.70 9.28 15.40 9.34L20.42 9.81Q21.51 9.91 20.68 10.64L16.90 13.96Q16.37 14.42 16.53 15.10L17.64 20.02Q17.88 21.09 16.93 20.53L12.60 17.96Q12.30 17.78 12.00 17.78" transform="translate(24 0) scale(-1 1)" style="fill:none;stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:var(--sw,1.2);stroke-dasharray:var(--da,3 3);stroke-linejoin:round"/></svg>', ST1L='<svg viewBox="0 0 24 24"><path d="'+SP+'" style="fill:color-mix(in srgb,var(--b) 60%,transparent);stroke:color-mix(in srgb,var(--b) 60%,transparent);stroke-width:4.4;stroke-linejoin:round"/><path d="'+SP+'" transform="translate(0 -0.73)" style="fill:var(--c)"/></svg>';
 function norm(){
   if(!S.meds1){var mc=S.cats.filter(function(c){return c.id=="med"&&c.kind=="dot"})[0];if(mc){try{var bl=JSON.parse(localStorage.getItem("stamp-backups-v1")||"[]");bl.unshift({at:Date.now(),l:"薬への移行前",d:JSON.stringify(S)});localStorage.setItem("stamp-backups-v1",JSON.stringify(bl.slice(0,14)))}catch(e){}mc.kind="meds";if(mc.name=="HRT")mc.name="薬";for(var k in S.days){var o=S.days[k]["med"];if(o&&o.v>=1)o.v=1}S.meds2=true}S.meds1=true}
   if(!S.meds2){var mk=S.cats.filter(function(c){return c.kind=="meds"}).map(function(c){return c.id}),hv=false;for(var d2 in S.days)mk.forEach(function(i){var o=S.days[d2][i];if(o&&o.v>=1)hv=true});if(hv){try{var bl=JSON.parse(localStorage.getItem("stamp-backups-v1")||"[]");bl.unshift({at:Date.now(),l:"薬の並び替え前",d:JSON.stringify(S)});localStorage.setItem("stamp-backups-v1",JSON.stringify(bl.slice(0,14)))}catch(e){}for(var d3 in S.days)mk.forEach(function(i){var o=S.days[d3][i];if(o&&o.v>=1&&o.v<=5)o.v=o.v==5?1:o.v+1})}S.meds2=true}
@@ -241,12 +289,17 @@ function norm(){
   S.cats.forEach(function(c){if(c.id=="gold"&&c.name=="お通じ")c.name="GUTヘルス";if(c.shape===undefined){if(c.id=="red")c.shape="drop";if(c.id=="med")c.shape="patch";if(c.id=="gold")c.shape="tri";if(c.id=="green")c.shape="heart"}})}
 norm();
 var DOC=null, tm=null;
-function setSync(s){var e=document.getElementById("sync");if(e)e.textContent=s}
+var SYI={ok:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z"/><path d="m9.6 13.4 1.8 1.8 3.4-3.6"/></svg>',dev:'<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',busy:'<svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5Z" stroke-dasharray="2.5 2.5"/></svg>'},SYT=null;
+function setSync(s){var e=document.getElementById("sync");if(!e)return;var k=s=="…"?"busy":s==T("☁ 保存済み")?"ok":s==T("端末に保存")?"dev":"";
+  e.className="sync"+(k?"":" warn");e.title=s=="…"?"":s;e.innerHTML=(k?SYI[k]:"")+'<span class="st">'+esc(s=="…"?"":s.replace(/^☁\s*/,""))+'</span>'}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(DOC){clearTimeout(tm);setSync("…");tm=setTimeout(function(){DOC.set(JSON.parse(JSON.stringify(S))).then(function(){setSync(T("☁ 保存済み"))}).catch(function(){setSync(T("⚠ 同期できません"))})},600)}
 }
 var now=new Date(), Y=now.getFullYear(), M=now.getMonth(), openD=null;
+function WK0(){return S.wks==1?1:0}
+function sunOf(dt){var x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());x.setDate(x.getDate()-((x.getDay()-WK0()+7)%7));return x}
+var VIEW=(S.view=="w")?"w":"m", WS=sunOf(now), LPF=false;
 function pad(n){return n<10?"0"+n:""+n}
 function key(d){return Y+"-"+pad(M+1)+"-"+pad(d)}
 function $(id){return document.getElementById(id)}
@@ -268,8 +321,9 @@ function slot(c,rec,sz){
   return '<button class="'+cls+'" style="--c:'+col+';--b:'+c.color+'" data-h="'+c.id+'" aria-label="'+esc(c.name)+'">'+inner+'</button>';
 }
 var curWeeks=6, curN=0;
+function strokeVars(el,px){var k=24/px;el.style.setProperty("--sw",(1.2*k).toFixed(3));el.style.setProperty("--da",(3*k).toFixed(2)+" "+(3*k).toFixed(2))}
 function fit(){
-  var g=$("grid"); if(!g||!curN)return;
+  var g=$("grid"); if(!g||!curN||VIEW=="w")return;
   var cw=(document.querySelector("main").clientWidth-12)/7, num=document.querySelector(".num"), nh=num?num.offsetHeight:18;
   var top=g.getBoundingClientRect().top+window.scrollY;
   var ch=Math.max(84,(window.innerHeight-top-34)/curWeeks);
@@ -280,21 +334,24 @@ function fit(){
     if(s>best+0.5){best=s;bc=c}else if(s>=best-0.5){bc=c}
   }
   best=Math.max(12,Math.min(64,best));
-  g.style.setProperty("--cols",bc);g.style.setProperty("--sz",Math.floor(best)+"px");
+  g.style.setProperty("--cols",bc);g.style.setProperty("--sz",Math.floor(best)+"px");strokeVars(g,Math.floor(best));
 }
 function applyTheme(){var t=S.theme||"auto",r=document.documentElement;if(t=="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t)}
 function render(){
   applyTheme();updRecapBtn();
-  $("title").innerHTML=L()=="en"?MN[M].slice(0,3).toUpperCase()+" <small>"+Y+"</small>":"<small>"+Y+"年</small>"+(M+1)+"月";
-  var days=new Date(Y,M+1,0).getDate(), first=new Date(Y,M,1).getDay(), html="", vis=S.cats.filter(function(c){return c.show}), cnt={};
+  var wkm=VIEW=="w";$("wk").style.display=wkm?"block":"none";document.querySelector(".board").style.display=wkm?"none":"flex";document.querySelector("h1").classList.toggle("wkm",wkm);
+  if(wkm){renderWeek();return}
+  $("title").innerHTML=L()=="en"?MN[M].slice(0,3).toUpperCase()+" <small>"+Y+"</small>":"<small>"+Y+"年</small>"+(M+1)+"月";$("title").innerHTML+='<span class="vw">▾</span>';
+  var days=new Date(Y,M+1,0).getDate(), first=(new Date(Y,M,1).getDay()-WK0()+7)%7, html="", vis=S.cats.filter(function(c){return c.show}), cnt={};
   var weeks=Math.ceil((first+days)/7); curWeeks=weeks; curN=vis.length;
-  (L()=="en"?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:"日月火水木金土".split("")).forEach(function(w){html+='<div class="dow">'+w+'</div>'});
+  var DW=L()=="en"?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:"日月火水木金土".split("");for(var q=0;q<7;q++){var dq=(q+WK0())%7;html+='<div class="dow'+(dq==0?' sun':'')+'">'+DW[dq]+'</div>'}
   for(var i=0;i<first;i++)html+='<div class="cell empty"></div>';
   S.cats.forEach(function(c){cnt[c.id]=0});
   for(var d=1;d<=days;d++){
     var rec=S.days[key(d)]||{}, t=(Y==now.getFullYear()&&M==now.getMonth()&&d==now.getDate());
     S.cats.forEach(function(c){if(val(C(c),rec))cnt[c.id]++});
-    html+='<div class="cell'+(t?' today':'')+'" data-day="'+d+'"><button class="num" data-day="'+d+'">'+d+'</button><div class="slots">';
+    var fu=new Date(Y,M,d)>new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    html+='<div class="cell'+(t?' today':'')+(fu?' fut':'')+'" data-day="'+d+'"><button class="num" data-day="'+d+'">'+d+'</button><div class="slots">';
     vis.forEach(function(c){html+=slot(C(c),rec)});
     html+='</div></div>';
   }
@@ -319,6 +376,7 @@ function cycle(d,id){
   save();
 }
 $("grid").addEventListener("click",function(e){
+  if(LPF){LPF=false;return}
   var t=e.target.closest("button"); if(!t)return;
   var cell=t.closest(".cell"), d=+cell.dataset.day;
   if(t.dataset.h){cycle(d,t.dataset.h);render()}else openSheet(d);
@@ -351,7 +409,7 @@ $("done").onclick=closeSheet;
 $("scrim").addEventListener("click",function(e){if(e.target===this)closeSheet()});
 var WD=["日","月","火","水","木","金","土"];
 function remUI(c,i){var r=c.rem,h='<div class="rem"><button class="rb'+(rcOn(c)?" on rcon":"")+'" data-rc="'+i+'">'+T("ふりかえりに並べる")+'</button><button class="rb'+(r&&r.on?" on":"")+'" data-rt="'+i+'">'+T("リマインダー")+'</button>';
-  if(r&&r.on){h+='<span class="br"></span>'+WD.map(function(w,d){return '<button class="rb wd'+(r.days.indexOf(d)>=0?" on":"")+'" data-rd="'+i+'" data-d="'+d+'">'+(L()=="en"?"SMTWTFS"[d]:w)+'</button>'}).join("")+'<input type="time" value="'+(r.time||"21:00")+'" data-rm="'+i+'">'}
+  if(r&&r.on){h+='<span class="br"></span>'+[0,1,2,3,4,5,6].map(function(q){return (q+WK0())%7}).map(function(d){var w=WD[d];return '<button class="rb wd'+(r.days.indexOf(d)>=0?" on":"")+'" data-rd="'+i+'" data-d="'+d+'">'+(L()=="en"?"SMTWTFS"[d]:w)+'</button>'}).join("")+'<input type="time" value="'+(r.time||"21:00")+'" data-rm="'+i+'">'}
   return h+'</div>'}
 function openSet(){
   $("srows").innerHTML=S.cats.map(function(c,i){
@@ -362,7 +420,7 @@ function openSet(){
   rb.innerHTML=any?'<button class="btn alt" id="icsGo">'+T("リマインダーをカレンダーに追加")+'</button><p class="hint" style="text-align:left;margin:4px 0 8px">'+T("書き出したファイルを開くと、iPhoneの「カレンダー」に毎週のリマインダーとして登録され、アプリを閉じていても通知されます。時間や曜日を変えたら、もう一度追加してください(古い予定はカレンダー側で削除)。")+'</p>':"";
   $("add").textContent=T("＋ カテゴリを追加")+" ("+S.cats.length+"/"+MAX+")";
   $("add").disabled=S.cats.length>=MAX;renderTrash();renderBackups();
-  $("theme").value=S.theme||"auto";$("lang").value=S.lang||"auto";$("scrim2").classList.add("open");
+  $("theme").value=S.theme||"auto";$("wks").value=String(WK0());$("lang").value=S.lang||"auto";$("scrim2").classList.add("open");
 }
 $("gear").onclick=openSet;$("undo").onclick=undo;$("undo2").onclick=undo;
 $("add").onclick=function(){
@@ -388,6 +446,8 @@ $("srows").addEventListener("click",function(e){
   if(q){var c=S.cats[+q.dataset.rc];c.rc=!rcOn(c);save();openSet();return}
   q=e.target.closest("[data-rt]");
   if(q){var c=S.cats[+q.dataset.rt];if(c.rem&&c.rem.on)c.rem.on=false;else c.rem={on:true,days:(c.rem&&c.rem.days&&c.rem.days.length)?c.rem.days:[new Date().getDay()],time:(c.rem&&c.rem.time)||"21:00"};save();openSet();return}
+  q=e.target.closest("[data-rd]");
+  if(q){var r=S.cats[+q.dataset.rd].rem,d=+q.dataset.d,k=r.days.indexOf(d);if(k>=0)r.days.splice(k,1);else r.days.push(d);r.days.sort();save();openSet();return}
   var t=e.target.closest("[data-sd]"); if(!t)return;
   askDelete(+t.dataset.sd);
 });
@@ -403,16 +463,17 @@ function snapNow(l){var a=bkLoad();a.unshift({at:Date.now(),l:l||"",d:JSON.strin
 function ymd(ts){var d=new Date(ts);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function fmt(ts){var d=new Date(ts);return ymd(ts)+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
 function autoBackup(){if(!Object.keys(S.days).length)return;var last=bkLoad().filter(function(x){return !x.l})[0];if(!last||ymd(last.at)!==ymd(Date.now()))snapNow("")}
-function renderBackups(){var a=bkLoad(),h='<h2 style="margin:16px 0 6px;font-size:15px">'+T("自動バックアップ")+'</h2><p class="hint" style="text-align:left;margin:0 0 8px">'+T("毎日、アプリを開いたときにこの端末へ自動で保存されます(最新14件)。")+'</p>';
+function renderBackups(){var a=bkLoad(),h='<details class="tr"><summary>'+T("自動バックアップ")+' ('+a.length+')</summary><p class="hint" style="text-align:left;margin:4px 0 8px">'+T("毎日、アプリを開いたときにこの端末へ自動で保存されます(最新14件)。")+'</p>';
   h+=a.length?a.map(function(x,i){return '<div class="row"><label style="width:auto;flex:1">'+fmt(x.at)+(x.l?" · "+T(x.l):"")+'</label><button class="btn alt" data-bk="'+i+'" style="width:auto;margin:0;padding:8px 14px">'+T("復元")+'</button></div>'}).join(""):'<p class="hint" style="text-align:left">—</p>';
-  $("bkBox").innerHTML=h}
-function renderTrash(){var a=S.trash||[],h="";if(a.length){h='<h2 style="margin:16px 0 6px;font-size:15px">'+T("削除したカテゴリ")+'</h2>'+a.map(function(x,i){return '<div class="row"><label style="width:auto;flex:1">'+esc(x.name)+'</label><button class="btn alt" data-rs="'+i+'" style="width:auto;margin:0;padding:8px 14px"'+(S.cats.length>=MAX?" disabled":"")+'>'+T("復元")+'</button></div>'}).join("")}$("trashBox").innerHTML=h}
+  h+='</details>';$("bkBox").innerHTML=h}
+function renderTrash(){var a=S.trash||[],h="",full=S.cats.length>=MAX;if(a.length){h='<details class="tr"><summary>'+T("削除したカテゴリ")+' ('+a.length+')</summary>'+(full?'<p class="hint" style="text-align:left;margin:4px 0 6px">'+T("カテゴリが8個あるため、復元するには先に1つ削除してください。")+'</p>':'')+a.map(function(x,i){return '<div class="row"><i class="trc" style="background:'+x.color+'"></i><label style="width:auto;flex:1">'+esc(x.name)+'</label><button class="btn alt" data-rs="'+i+'" style="width:auto;margin:0;padding:8px 14px"'+(full?" disabled":"")+'>'+T("復元")+'</button><button class="del" data-tp="'+i+'" aria-label="'+T("完全に削除")+'">×</button></div>'}).join("")+'</details>'}$("trashBox").innerHTML=h}
 var cfFn=null;
 function askConfirm(title,body,ok,fn){$("cfT").textContent=title;$("cfP").textContent=body;$("cfOk").textContent=ok;cfFn=fn;$("cf").classList.add("open")}
 $("cfOk").onclick=function(){$("cf").classList.remove("open");var f=cfFn;cfFn=null;if(f)f()};
 $("cfNo").onclick=function(){$("cf").classList.remove("open");cfFn=null};
 function askDelete(i){var c=S.cats[i];if(!c)return;askConfirm(T("カテゴリを削除しますか?"),c.name+" — "+T("記録は消えません。設定の「削除したカテゴリ」から復元できます。"),T("削除"),function(){S.trash=S.trash||[];S.trash.unshift(c);S.trash=S.trash.slice(0,20);S.cats.splice(i,1);save();openSet();render()})}
-$("trashBox").addEventListener("click",function(e){var t=e.target.closest("[data-rs]");if(!t||S.cats.length>=MAX)return;var c=S.trash.splice(+t.dataset.rs,1)[0];S.cats.push(c);save();openSet();render()});
+$("trashBox").addEventListener("click",function(e){var tp=e.target.closest("[data-tp]");if(tp){var ix=+tp.dataset.tp,x=S.trash[ix];if(!x)return;askConfirm(T("完全に削除しますか?"),x.name+" — "+T("このカテゴリと、その記録がすべて消えます。消す前の状態は自動バックアップに保存されます。"),T("完全に削除"),function(){snapNow("完全削除前");S.trash.splice(ix,1);if(!S.cats.some(function(c){return c.id==x.id})&&!S.trash.some(function(c){return c.id==x.id})){for(var k in S.days){if(S.days[k][x.id]){delete S.days[k][x.id];if(!Object.keys(S.days[k]).length)delete S.days[k]}}}save();openSet();var d=document.querySelector("details.tr");if(d)d.open=true});return}
+  var t=e.target.closest("[data-rs]");if(!t||S.cats.length>=MAX)return;var c=S.trash.splice(+t.dataset.rs,1)[0];S.cats.push(c);save();openSet();render()});
 $("bkBox").addEventListener("click",function(e){var t=e.target.closest("[data-bk]");if(!t)return;var x=bkLoad()[+t.dataset.bk];if(!x)return;askConfirm(T("この時点に戻しますか?"),fmt(x.at)+" — "+T("現在の内容は、戻す前に自動で保存されます。"),T("復元"),function(){snapNow("復元前");S=JSON.parse(x.d);norm();save();applyTheme();closeSet();render()})});
 $("rst").onclick=function(){askConfirm(T("すべてを初期状態に戻しますか?"),T("すべての記録と設定を消して、初めて使う人と同じ状態に戻します。直前の状態は、自動バックアップから復元できます。"),T("リセット"),function(){snapNow("リセット前");S={cats:JSON.parse(JSON.stringify(DEF)),days:{},lv4:true};norm();save();applyTheme();applyLang();closeSet();render()})};
 var BYD=["SU","MO","TU","WE","TH","FR","SA"];
@@ -442,13 +503,50 @@ $("imp").onclick=function(){var t=$("io");t.style.display="block";t.value="";t.p
 $("ioDo").onclick=function(){try{var o=JSON.parse($("io").value),d=o.data||o;if(!d.cats||!d.days)throw 0;snapNow("インポート前");S=d;norm();save();$("io").value="";closeSet()}catch(e){$("io").value="";$("io").placeholder=T("読み込めませんでした。書き出したテキスト全体を貼り付けてください")}};
 $("lang").onchange=function(){S.lang=this.value;renameDefaults();save();applyLang();render();openSet()};
 $("theme").onchange=function(){S.theme=this.value;save();applyTheme()};
+$("wks").onchange=function(){S.wks=+this.value;WS=sunOf(new Date(WS.getFullYear(),WS.getMonth(),WS.getDate()+3));save();render();openSet()};
 var lastW=0;if(window.ResizeObserver){new ResizeObserver(function(){requestAnimationFrame(function(){var w=document.querySelector("main").clientWidth;if(w!==lastW){lastW=w;fit()}})}).observe(document.querySelector("main"))}
 if(window.visualViewport)visualViewport.addEventListener("resize",fit);
 window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(function(){window.scrollTo(0,0);fit()},300);setTimeout(function(){window.scrollTo(0,0);fit()},900)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 $("scrim2").addEventListener("click",function(e){if(e.target===this)closeSet()});
-$("prev").onclick=function(){M--;if(M<0){M=11;Y--}render()};
-$("next").onclick=function(){M++;if(M>11){M=0;Y++}render()};
+$("prev").onclick=function(){if(VIEW=="w"){WS=new Date(WS.getFullYear(),WS.getMonth(),WS.getDate()-7);render();return}M--;if(M<0){M=11;Y--}render()};
+$("next").onclick=function(){if(VIEW=="w"){WS=new Date(WS.getFullYear(),WS.getMonth(),WS.getDate()+7);render();return}M++;if(M>11){M=0;Y++}render()};
+function setView(v,dt){
+  if(v=="w"){WS=sunOf(dt||((Y==now.getFullYear()&&M==now.getMonth())?now:new Date(Y,M,1)))}
+  else{var mid=new Date(WS.getFullYear(),WS.getMonth(),WS.getDate()+3);Y=mid.getFullYear();M=mid.getMonth()}
+  VIEW=v;S.view=v;save();window.scrollTo(0,0);render();
+}
+function wkDays(){var a=[];for(var i=0;i<7;i++){var x=new Date(WS.getFullYear(),WS.getMonth(),WS.getDate()+i);a.push({y:x.getFullYear(),m:x.getMonth(),d:x.getDate(),dw:i,k:x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()),dt:x});a[i].dw=x.getDay()}return a}
+function renderWeek(){
+  var en=L()=="en",ds=wkDays(),a=ds[0],b=ds[6],tdy=new Date(now.getFullYear(),now.getMonth(),now.getDate()),vis=S.cats.filter(function(c){return c.show}),cnt={};
+  $("title").innerHTML=(en?MN[a.m].slice(0,3)+" "+a.d+" – "+(a.m==b.m?"":MN[b.m].slice(0,3)+" ")+b.d:(a.m+1)+"/"+a.d+" – "+(a.m==b.m?"":(b.m+1)+"/")+b.d)+'<span class="vw">▾</span>';
+  var wl=en?["S","M","T","W","T","F","S"]:"日月火水木金土".split(""),cw=($("wk").clientWidth||document.querySelector("main").clientWidth)-4-64,sz=Math.max(24,Math.min(48,Math.floor(cw/7-6)));
+  $("wk").style.setProperty("--wsz",sz+"px");strokeVars($("wk"),sz);
+  var h='<table><tr><th style="width:64px"></th>'+ds.map(function(x){var t=+x.dt==+tdy;return '<th class="'+(x.dw==0?'sun ':'')+(t?'td':'')+'"><button data-wd="'+x.k+'">'+wl[x.dw]+'<b>'+x.d+'</b></button></th>'}).join("")+'</tr>';
+  S.cats.forEach(function(c){cnt[c.id]=0;ds.forEach(function(x){if(val(C(c,x.y,x.m),S.days[x.k]||{}))cnt[c.id]++})});
+  vis.forEach(function(c){
+    h+='<tr><td class="nm"><i style="background:'+c.color+'"></i>'+esc(c.name)+'<small>'+cnt[c.id]+'/7</small></td>'+ds.map(function(x){var t=+x.dt==+tdy,fu=x.dt>tdy;return '<td class="'+(t?'td ':'')+(fu?'fut':'')+'" data-wk="'+x.k+'">'+slot(C(c,x.y,x.m),S.days[x.k]||{})+'</td>'}).join("")+'</tr>'});
+  h+='</table>';
+  var notes="";ds.forEach(function(x){var rec=S.days[x.k]||{};S.cats.forEach(function(c){var o=rec[c.id];if(o&&o.m){var cc=C(c,x.y,x.m),r={};r[c.id]={v:o.v,m:""};notes+='<button data-wn="'+x.k+'"><span class="d">'+(en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.dw]+" "+x.d:(x.m+1)+"/"+x.d+"("+wl[x.dw]+")")+'</span>'+(o.v>0?slot(cc,r).replace("<button","<span").replace("</button>","</span>"):'<span class="slot" style="--c:'+c.color+'"></span>')+'<span>'+esc(o.m)+'</span></button>'}})});
+  if(notes)h+='<div class="wkn"><h3>'+T("今週のメモ")+'</h3>'+notes+'</div>';
+  $("wk").innerHTML=h;
+  $("chips").innerHTML=S.cats.map(function(c){return '<button class="chip'+(c.show?'':' off')+'" data-f="'+c.id+'"><i style="background:'+c.color+'"></i>'+esc(c.name)+' <b>'+cnt[c.id]+'</b></button>'}).join("")+
+    '<button class="chip ghost" data-fa="1">'+T("全部")+'</button><button class="chip ghost" data-fa="0">'+T("解除")+'</button>';
+}
+function wkAt(k){var p=k.split("-");Y=+p[0];M=+p[1]-1;return +p[2]}
+$("wk").addEventListener("click",function(e){
+  var t=e.target.closest("[data-h]"),td=e.target.closest("[data-wk]");
+  if(t&&td){var d=wkAt(td.dataset.wk);cycle(d,t.dataset.h);render();return}
+  var w=e.target.closest("[data-wd],[data-wn]");if(w){openSheet(wkAt(w.dataset.wd||w.dataset.wn))}
+});
+(function(){var tm=null,cell=null,sx=0,sy=0;
+  function clr(){clearTimeout(tm);tm=null;if(cell)cell.classList.remove("lp");cell=null}
+  $("grid").addEventListener("pointerdown",function(e){var c=e.target.closest(".cell");if(!c||!c.dataset.day)return;clr();cell=c;sx=e.clientX;sy=e.clientY;
+    tm=setTimeout(function(){var d=+c.dataset.day;c.classList.add("lp");LPF=true;setTimeout(function(){clr();setView("w",new Date(Y,M,d));setTimeout(function(){LPF=false},600)},120)},480)});
+  $("grid").addEventListener("pointermove",function(e){if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clr()});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){$("grid").addEventListener(n,function(){if(tm)clr()})});
+  $("grid").addEventListener("contextmenu",function(e){e.preventDefault()});
+})();
 
 var RC={tab:"c"};
 function ymKey(y,m){return y+"-"+pad(m+1)}
@@ -479,15 +577,17 @@ function rcDet(){
 function prevYM(){var y=now.getFullYear(),m=now.getMonth()-1;if(m<0){m=11;y--}return [y,m]}
 function recapNew(){var p=prevYM();return monthRecs(p[0],p[1]).length>0&&!(S.recapSeen&&S.recapSeen[ymKey(p[0],p[1])])}
 function monthEnded(){return Y*12+M<now.getFullYear()*12+now.getMonth()}
-function updRecapBtn(){var b=$("rcdone");if(!b)return;b.classList.toggle("on",monthEnded())}
+function updRecapBtn(){var b=$("rcdone");if(!b)return;b.classList.toggle("on",VIEW=="m"&&monthEnded())}
 function renderRecap(){$("rcBody").innerHTML=RC.tab=="c"?rcCele():rcDet();[].forEach.call(document.querySelectorAll("#rcTabs button"),function(b){b.classList.toggle("on",b.dataset.t==RC.tab)})}
 function openRecap(){
   if(!monthEnded())return;
   S.recapSeen=S.recapSeen||{};var k=ymKey(Y,M);if(!S.recapSeen[k]&&monthRecs().length){S.recapSeen[k]=1;save()}
   RC.tab="c";renderRecap();$("rc").classList.add("open");$("rc").scrollTop=0;updRecapBtn()}
 function closeRecap(){$("rc").classList.remove("open")}
-$("rcdone").onclick=openRecap;$("title").addEventListener("click",function(){if(monthEnded())openRecap()});$("rcX").onclick=closeRecap;
+$("rcdone").onclick=openRecap;$("title").addEventListener("click",function(){setView(VIEW=="m"?"w":"m")});$("rcX").onclick=closeRecap;
 $("rcTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;RC.tab=b.dataset.t;renderRecap();$("rc").scrollTop=0});
+$("sync").addEventListener("click",function(){var e=this;e.classList.add("ex");clearTimeout(SYT);SYT=setTimeout(function(){e.classList.remove("ex")},2500)});
+document.addEventListener("contextmenu",function(e){if(!e.target.closest("input,textarea"))e.preventDefault()});
 render();applyLang();autoBackup();checkBanner();checkRem();
 setSync(T("端末に保存"));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
